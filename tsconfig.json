@@ -9,7 +9,7 @@
     "module": "NodeNext",
     "target": "ES2020",
     "moduleResolution": "NodeNext",
-    "types": [],
+    "types": ["node", "express"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
