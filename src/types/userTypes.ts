@@ -1,4 +1,5 @@
 export interface IUser {
+  _id?: string;
   firstName: string;
   lastName: string;
   middleName?: string | undefined;
@@ -9,11 +10,16 @@ export interface IUser {
   status: "active" | "inactive";
 }
 
-export interface CreateUserDto {
+export interface RegisterUserDto {
   firstName: string;
   lastName: string;
   middleName?: string | undefined;
   dateOfBirth: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginUserDto {
   email: string;
   password: string;
 }

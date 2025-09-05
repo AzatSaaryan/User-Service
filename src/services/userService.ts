@@ -1,25 +1,52 @@
 import bcrypt from "bcryptjs";
 import { userRepository } from "../repositories/userRepository.js";
-import { IUser, CreateUserDto } from "../types/userTypes.js";
+import { IUser, RegisterUserDto, LoginUserDto } from "../types/userTypes.js";
+import jwt from "jsonwebtoken";
 
 class UserService {
-  async createUserService(userData: CreateUserDto): Promise<IUser> {
+  async registerUserService(registerData: RegisterUserDto): Promise<IUser> {
     try {
       const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(userData.password, salt);
+      const passwordHash = await bcrypt.hash(registerData.password, salt);
 
       const userToCreate: IUser = {
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        middleName: userData.middleName,
-        dateOfBirth: new Date(userData.dateOfBirth),
-        email: userData.email,
+        firstName: registerData.firstName,
+        lastName: registerData.lastName,
+        middleName: registerData.middleName,
+        dateOfBirth: new Date(registerData.dateOfBirth),
+        email: registerData.email,
         passwordHash,
         role: "user",
         status: "active",
       };
 
       return await userRepository.createUser(userToCreate);
+    } catch (error) {
+      throw new Error(`Error in user service: ${error}`);
+    }
+  }
+
+  async loginUserService(
+    loginData: LoginUserDto
+  ): Promise<{ user: IUser; token: string }> {
+    try {
+      const user = await userRepository.getUserByEmail(loginData.email);
+
+      if (!user) throw new Error("User not found");
+
+      const isPasswordValid = await bcrypt.compare(
+        loginData.password,
+        user.passwordHash
+      );
+      if (!isPasswordValid) throw new Error("Invalid password");
+
+      const token = jwt.sign(
+        { userId: user._id, userRole: user.role },
+        process.env.JWT_SECRET as string,
+        { expiresIn: "1h" }
+      );
+
+      return { user, token };
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }
