@@ -41,12 +41,21 @@ class UserService {
       if (!isPasswordValid) throw new Error("Invalid password");
 
       const token = jwt.sign(
-        { userId: user._id, userRole: user.role },
+        { id: user._id, role: user.role },
         process.env.JWT_SECRET as string,
         { expiresIn: "1h" }
       );
 
       return { user, token };
+    } catch (error) {
+      throw new Error(`Error in user service: ${error}`);
+    }
+  }
+
+  async getUserByIdService(userId: string): Promise<IUser | null> {
+    try {
+      const user = await userRepository.getUserById(userId);
+      return user;
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }

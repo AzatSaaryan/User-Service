@@ -21,7 +21,7 @@ class UserRepository {
 
   async getUserById(id: string): Promise<IUser | null> {
     try {
-      return await User.findById(id);
+      return await User.findById(id).select("-passwordHash");
     } catch (error) {
       throw new Error(`Error fetching user by ID: ${error}`);
     }

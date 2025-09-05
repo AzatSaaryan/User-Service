@@ -44,6 +44,26 @@ class UserController {
       res.status(400).json({ error: (error as Error).message });
     }
   };
+
+  public getUserById: RequestHandler = async (req: Request, res: Response) => {
+    const requestedUserId = req.params.id;
+    if (!requestedUserId)
+      return res.status(400).json({ error: "User ID is required" });
+
+    try {
+      const currentUser = req.user as { id: string; role: string };
+
+      if (currentUser.role !== "admin" && currentUser.id !== requestedUserId)
+        return res.status(403).json({ error: "Forbidden" });
+
+      const user = await userService.getUserByIdService(requestedUserId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      res.status(200).json(user);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  };
 }
 
 export const userController = new UserController();
