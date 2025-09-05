@@ -1,4 +1,5 @@
-import { User, IUser } from "../models/UserModel.js";
+import { User } from "../models/UserModel.js";
+import { IUser } from "../types/userTypes.js";
 
 class UserRepository {
   async createUser(userData: IUser): Promise<IUser> {

@@ -26,7 +26,7 @@ const UserSchema = new Schema(
   { timestamps: true }
 );
 
-export const registerUserSchema = z.object({
+export const UserSchemaZod = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   middleName: z.string().optional(),
@@ -36,19 +36,5 @@ export const registerUserSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters long"),
 });
-
-const UserSchemaZod = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  middleName: z.string().optional(),
-  dateOfBirth: z.string().refine((val) => !isNaN(Date.parse(val)), {
-    message: "Invalid date format",
-  }),
-  email: z.string().email("Invalid email address"),
-  role: z.enum(["admin", "user"]).default("user"),
-  status: z.enum(["active", "inactive"]).default("active"),
-});
-
-export type IUser = z.infer<typeof UserSchemaZod> & Document;
 
 export const User = mongoose.model("User", UserSchema);
