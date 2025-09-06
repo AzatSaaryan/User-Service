@@ -2,10 +2,10 @@ import { User } from "../models/UserModel.js";
 import { IUser } from "../types/userTypes.js";
 
 class UserRepository {
-  async createUser(userData: IUser): Promise<IUser> {
+  async createUser(userData: IUser): Promise<IUser | null> {
     try {
-      await User.create(userData)
-      return userData;
+      const user = await User.create(userData);
+      return await User.findById(user._id).select("-passwordHash");
     } catch (error) {
       throw new Error(`Error creating user: ${error}`);
     }
@@ -13,7 +13,7 @@ class UserRepository {
 
   async getUserByEmail(email: string): Promise<IUser | null> {
     try {
-      return await User.findOne({ email });
+      return await User.findOne({ email: email.toLowerCase() });
     } catch (error) {
       throw new Error(`Error fetching user by email: ${error}`);
     }

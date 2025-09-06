@@ -65,7 +65,8 @@ class UserController {
     try {
       const users = await userRepository.getAllUsers();
 
-      if (!users) return res.status(404).json({ error: "No users found" });
+      if (users.length === 0)
+        return res.status(200).json({ message: "No users found", users: [] });
 
       res.status(200).json(users);
     } catch (error) {
@@ -120,7 +121,7 @@ class UserController {
       const currentUser = req.user as { id: string; role: string };
 
       const user = await userRepository.getUserById(currentUser.id);
-      
+
       if (!user) return res.status(404).json({ error: "User not found" });
       res.status(200).json(user);
     } catch (error) {
