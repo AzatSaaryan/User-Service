@@ -64,6 +64,15 @@ class UserController {
       res.status(500).json({ error: (error as Error).message });
     }
   };
+
+  public getAllUsers: RequestHandler = async (req: Request, res: Response) => {
+    try {
+      const users = await userService.getAllUsersService();
+      res.status(200).json(users);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  };
 }
 
 export const userController = new UserController();

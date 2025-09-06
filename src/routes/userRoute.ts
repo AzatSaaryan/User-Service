@@ -1,11 +1,18 @@
 import { Router } from "express";
 import { userController } from "../controllers/userController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { isAdminMiddleware } from "../middlewares/isAdminMiddleware.js";
 
 const userRouter = Router();
 
 userRouter.post("/register", userController.registerUser);
 userRouter.post("/login", userController.loginUser);
 userRouter.get("/:id", authMiddleware, userController.getUserById);
+userRouter.get(
+  "/",
+  authMiddleware,
+  isAdminMiddleware,
+  userController.getAllUsers
+);
 
 export default userRouter;

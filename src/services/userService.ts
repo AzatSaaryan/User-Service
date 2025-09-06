@@ -60,6 +60,14 @@ class UserService {
       throw new Error(`Error in user service: ${error}`);
     }
   }
+  async getAllUsersService(): Promise<IUser[]> {
+    try {
+      const users = await userRepository.getAllUsers();
+      return users;
+    } catch (error) {
+      throw new Error(`Error in user service: ${error}`);
+    }
+  }
 }
 
 export const userService = new UserService();
