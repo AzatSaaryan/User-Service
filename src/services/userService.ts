@@ -20,7 +20,10 @@ class UserService {
         status: "active",
       };
 
-      return await userRepository.createUser(userToCreate);
+      const newUser = await userRepository.createUser(userToCreate);
+
+      if (!newUser) throw new Error("User creation failed");
+      return newUser;
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }
@@ -46,26 +49,14 @@ class UserService {
         { expiresIn: "1h" }
       );
 
+      if (!token) throw new Error("Token generation failed");
+
       return { user, token };
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }
   }
 
-  async getUserByIdService(
-    currentUser: { id: string; role: string },
-    targetUserId: string
-  ): Promise<IUser | null> {
-    if (currentUser.role !== "admin" && currentUser.id !== targetUserId)
-      throw new Error("Forbidden");
-
-    try {
-      const user = await userRepository.getUserById(targetUserId);
-      return user;
-    } catch (error) {
-      throw new Error(`Error in user service: ${error}`);
-    }
-  }
   async blockUserService(
     currentUser: { id: string; role: string },
     userIdToBlock: string

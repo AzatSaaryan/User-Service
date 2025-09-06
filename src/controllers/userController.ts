@@ -10,7 +10,6 @@ class UserController {
 
     try {
       const parsedData = RegisterSchemaZod.parse(userData);
-
       const newUser = await userService.registerUserService(parsedData);
       res.status(201).json(newUser);
     } catch (error) {
@@ -52,11 +51,7 @@ class UserController {
       return res.status(400).json({ error: "User ID is required" });
 
     try {
-      const currentUser = req.user as { id: string; role: string };
-      const user = await userService.getUserByIdService(
-        currentUser,
-        requestedUserId
-      );
+      const user = await userRepository.getUserById(requestedUserId);
 
       if (!user) return res.status(404).json({ error: "User not found" });
 
@@ -69,6 +64,9 @@ class UserController {
   public getAllUsers: RequestHandler = async (req: Request, res: Response) => {
     try {
       const users = await userRepository.getAllUsers();
+
+      if (!users) return res.status(404).json({ error: "No users found" });
+
       res.status(200).json(users);
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
@@ -109,6 +107,22 @@ class UserController {
       res
         .status(200)
         .json({ unblockedUser, message: "User unblocked successfully" });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  };
+
+  public getCurrentUser: RequestHandler = async (
+    req: Request,
+    res: Response
+  ) => {
+    try {
+      const currentUser = req.user as { id: string; role: string };
+
+      const user = await userRepository.getUserById(currentUser.id);
+      
+      if (!user) return res.status(404).json({ error: "User not found" });
+      res.status(200).json(user);
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
     }
