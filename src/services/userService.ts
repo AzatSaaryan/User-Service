@@ -52,18 +52,32 @@ class UserService {
     }
   }
 
-  async getUserByIdService(userId: string): Promise<IUser | null> {
+  async getUserByIdService(
+    currentUser: { id: string; role: string },
+    targetUserId: string
+  ): Promise<IUser | null> {
+    if (currentUser.role !== "admin" && currentUser.id !== targetUserId)
+      throw new Error("Forbidden");
+
     try {
-      const user = await userRepository.getUserById(userId);
+      const user = await userRepository.getUserById(targetUserId);
       return user;
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }
   }
-  async getAllUsersService(): Promise<IUser[]> {
+  async blockUserService(
+    currentUser: { id: string; role: string },
+    userIdToBlock: string
+  ): Promise<IUser | null> {
+    if (currentUser.role !== "admin" && currentUser.id !== userIdToBlock)
+      throw new Error("Forbidden");
+
     try {
-      const users = await userRepository.getAllUsers();
-      return users;
+      const updatedUser = await userRepository.blockUserById(userIdToBlock);
+      if (!updatedUser) throw new Error("User not found");
+
+      return updatedUser;
     } catch (error) {
       throw new Error(`Error in user service: ${error}`);
     }

@@ -29,9 +29,21 @@ class UserRepository {
 
   async getAllUsers(): Promise<IUser[]> {
     try {
-      return await User.find();
+      return await User.find().select("-passwordHash");
     } catch (error) {
       throw new Error(`Error fetching all users: ${error}`);
+    }
+  }
+
+  async blockUserById(id: string): Promise<IUser | null> {
+    try {
+      return await User.findByIdAndUpdate(
+        id,
+        { status: "inactive" },
+        { new: true }
+      ).select("-passwordHash");
+    } catch (error) {
+      throw new Error(`Error blocking user by ID: ${error}`);
     }
   }
 }

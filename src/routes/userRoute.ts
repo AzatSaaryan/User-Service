@@ -14,5 +14,6 @@ userRouter.get(
   isAdminMiddleware,
   userController.getAllUsers
 );
+userRouter.patch("/:id/block", authMiddleware, userController.blockUser);
 
 export default userRouter;

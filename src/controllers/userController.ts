@@ -1,6 +1,7 @@
 import { Request, Response, RequestHandler } from "express";
 import { RegisterSchemaZod, LoginSchemaZod } from "../models/UserModel.js";
 import { userService } from "../services/userService.js";
+import { userRepository } from "../repositories/userRepository.js";
 import { hoursToMilliseconds } from "date-fns";
 
 class UserController {
@@ -52,11 +53,11 @@ class UserController {
 
     try {
       const currentUser = req.user as { id: string; role: string };
+      const user = await userService.getUserByIdService(
+        currentUser,
+        requestedUserId
+      );
 
-      if (currentUser.role !== "admin" && currentUser.id !== requestedUserId)
-        return res.status(403).json({ error: "Forbidden" });
-
-      const user = await userService.getUserByIdService(requestedUserId);
       if (!user) return res.status(404).json({ error: "User not found" });
 
       res.status(200).json(user);
@@ -67,8 +68,27 @@ class UserController {
 
   public getAllUsers: RequestHandler = async (req: Request, res: Response) => {
     try {
-      const users = await userService.getAllUsersService();
+      const users = await userRepository.getAllUsers();
       res.status(200).json(users);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  };
+
+  public blockUser: RequestHandler = async (req: Request, res: Response) => {
+    const userIdToBlock = req.params.id;
+    if (!userIdToBlock)
+      return res.status(400).json({ error: "User ID is required" });
+
+    try {
+      const currentUser = req.user as { id: string; role: string };
+      const blockedUser = await userService.blockUserService(
+        currentUser,
+        userIdToBlock
+      );
+      res
+        .status(200)
+        .json({ blockedUser, message: "User blocked successfully" });
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
     }
