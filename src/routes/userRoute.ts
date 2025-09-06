@@ -15,5 +15,6 @@ userRouter.get(
   userController.getAllUsers
 );
 userRouter.patch("/:id/block", authMiddleware, userController.blockUser);
+userRouter.patch("/:id/unblock", authMiddleware, userController.unblockUser);
 
 export default userRouter;

@@ -82,6 +82,23 @@ class UserService {
       throw new Error(`Error in user service: ${error}`);
     }
   }
+
+  async unblockUserService(
+    currentUser: { id: string; role: string },
+    userIdToUnblock: string
+  ): Promise<IUser | null> {
+    if (currentUser.role !== "admin" && currentUser.id !== userIdToUnblock)
+      throw new Error("Forbidden");
+
+    try {
+      const updatedUser = await userRepository.unblockUserById(userIdToUnblock);
+      if (!updatedUser) throw new Error("User not found");
+
+      return updatedUser;
+    } catch (error) {
+      throw new Error(`Error in user service: ${error}`);
+    }
+  }
 }
 
 export const userService = new UserService();

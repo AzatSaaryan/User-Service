@@ -4,7 +4,7 @@ import { IUser } from "../types/userTypes.js";
 class UserRepository {
   async createUser(userData: IUser): Promise<IUser> {
     try {
-      await User.create(userData);
+      await User.create(userData)
       return userData;
     } catch (error) {
       throw new Error(`Error creating user: ${error}`);
@@ -44,6 +44,18 @@ class UserRepository {
       ).select("-passwordHash");
     } catch (error) {
       throw new Error(`Error blocking user by ID: ${error}`);
+    }
+  }
+
+  async unblockUserById(id: string): Promise<IUser | null> {
+    try {
+      return await User.findByIdAndUpdate(
+        id,
+        { status: "active" },
+        { new: true }
+      ).select("-passwordHash");
+    } catch (error) {
+      throw new Error(`Error unblocking user by ID: ${error}`);
     }
   }
 }

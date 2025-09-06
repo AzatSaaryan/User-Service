@@ -93,6 +93,26 @@ class UserController {
       res.status(500).json({ error: (error as Error).message });
     }
   };
+
+  public unblockUser: RequestHandler = async (req: Request, res: Response) => {
+    const userIdToUnblock = req.params.id;
+    if (!userIdToUnblock)
+      return res.status(400).json({ error: "User ID is required" });
+
+    try {
+      const currentUser = req.user as { id: string; role: string };
+
+      const unblockedUser = await userService.unblockUserService(
+        currentUser,
+        userIdToUnblock
+      );
+      res
+        .status(200)
+        .json({ unblockedUser, message: "User unblocked successfully" });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  };
 }
 
 export const userController = new UserController();
